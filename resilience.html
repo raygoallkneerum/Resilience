@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resilience Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0b;
+            --card-bg: #161618;
+            --primary: #f59e0b;
+            --text: #e2e8f0;
+            --text-dim: #94a3b8;
+            --border: #26262b;
+            --good: #10b981;
+            --mod: #f59e0b;
+            --bad: #ef4444;
+            --glass: rgba(255, 255, 255, 0.03);
+        }
+
+        body {
+            font-family: 'Lexend', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 20px;
+            margin: 0;
+            max-width: 500px;
+            margin: auto;
+        }
+
+        .header-box {
+            text-align: center;
+            margin-top: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 15px;
+            position: relative;
+        }
+
+        h1 { 
+            font-family: 'Lexend', sans-serif; /* Title now Lexend */
+            font-size: 1.1rem; 
+            font-weight: 600;
+            letter-spacing: 0.5px; 
+            color: var(--text); 
+            margin: 0; 
+            padding-right: 35px;
+            line-height: 1.4;
+        }
+
+        #edit-title-btn {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        /* Modern Date Picker Wrapper */
+        .date-container {
+            position: relative;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        #entry-date {
+            width: 100%;
+            background: #000;
+            border: 1px solid var(--border);
+            color: transparent; /* Hide native text */
+            padding: 14px;
+            border-radius: 8px;
+            font-family: 'Lexend', sans-serif;
+            cursor: pointer;
+            caret-color: transparent;
+        }
+
+        /* Overlay to show DD-MMM-YY */
+        #date-display {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary);
+            pointer-events: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .tabs {
+            display: flex;
+            background: var(--card-bg);
+            padding: 5px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            color: var(--text-dim);
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: #000;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .label {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-transform: uppercase;
+            margin: 20px 0 10px 0;
+            display: block;
+        }
+
+        .mood-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .mood-btn {
+            font-family: 'Lexend', sans-serif;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 12px 5px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .mood-btn.active {
+            border-color: var(--primary);
+            background: rgba(245, 158, 11, 0.15);
+        }
+
+        textarea {
+            width: 100%;
+            background: #000;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 12px;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-family: 'Lexend', sans-serif;
+            margin-top: 15px;
+        }
+
+        button.save {
+            width: 100%;
+            background: var(--primary);
+            color: #000;
+            border: none;
+            padding: 16px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-family: 'Lexend', sans-serif;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+
+        .calendar-header {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            text-align: center;
+            font-size: 0.6rem;
+            color: var(--text-dim);
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+        
+        .cal-day {
+            aspect-ratio: 1;
+            border-radius: 6px;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            border: 1px solid var(--border);
+            position: relative;
+        }
+
+        .dot { width: 5px; height: 5px; border-radius: 50%; position: absolute; }
+        .dot-n { top: 3px; right: 3px; }
+        .dot-r { bottom: 3px; left: 3px; }
+
+        .logs-toggle {
+            width: 100%;
+            background: var(--border);
+            color: var(--text);
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-family: 'Lexend', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        #logs-container { display: none; margin-top: 20px; border-top: 1px solid var(--border); padding-top: 20px;}
+        .log-entry { margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 15px;}
+        .log-date { font-size: 0.75rem; color: var(--primary); font-weight: 600; margin-bottom: 5px;}
+        .log-user { font-weight: 600; color: var(--text); font-size: 0.85rem;}
+        .log-tags { font-size: 0.8rem; color: var(--text-dim); }
+        .log-note { font-size: 0.8rem; color: var(--text-dim); margin-top: 5px; border-left: 2px solid var(--primary); padding-left: 8px;}
+    </style>
+</head>
+<body>
+
+    <div class="header-box">
+        <h1 id="editable-title">Build -> Belief in Yourself and Mental RESILIENCE</h1>
+        <button id="edit-title-btn" onclick="editTitle()">✎</button>
+    </div>
+
+    <div class="tabs">
+        <div id="tab-Nirmal" class="tab active" onclick="switchUser('Nirmal')">Nirmal</div>
+        <div id="tab-R" class="tab" onclick="switchUser('R')">R</div>
+    </div>
+
+    <div class="card">
+        <div class="date-container">
+            <input type="date" id="entry-date" oninput="updateDateDisplay()">
+            <div id="date-display"></div>
+        </div>
+        
+        <div id="mood-container"></div>
+        <textarea id="note" rows="3" placeholder="Context or thoughts..."></textarea>
+        <button class="save" onclick="saveEntry()">Commit to Log</button>
+    </div>
+
+    <div class="card">
+        <h2 style="font-size: 0.9rem; color: var(--primary); margin-top:0;">30-Day Vigil</h2>
+        <div class="calendar-header">
+            <div>SUN</div><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div>
+        </div>
+        <div class="calendar" id="calendar-grid"></div>
+        <button class="logs-toggle" onclick="toggleLogs()">Open Vigil Logs</button>
+        <div id="logs-container"></div>
+    </div>
+
+    <script>
+        let currentUser = 'Nirmal';
+        let selectedTags = [];
+        let dominantType = 'mod';
+        
+        function formatDisplayDate(dateStr) {
+            if(!dateStr) return "";
+            const d = new Date(dateStr);
+            const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const day = String(d.getDate()).padStart(2, '0');
+            const mon = months[d.getMonth()];
+            const yr = String(d.getFullYear()).slice(-2);
+            return `${day}-${mon}-${yr}`;
+        }
+
+        function updateDateDisplay() {
+            const dateVal = document.getElementById('entry-date').value;
+            document.getElementById('date-display').innerText = formatDisplayDate(dateVal);
+        }
+
+        // Initialize Today
+        const todayStr = new Date().toISOString().split('T')[0];
+        document.getElementById('entry-date').value = todayStr;
+        updateDateDisplay();
+
+        const profiles = {
+            Nirmal: [
+                { mood: 'Happy', type: 'good' }, { mood: 'Confident', type: 'good' }, { mood: 'Content', type: 'good' },
+                { mood: 'Neutral', type: 'mod' },
+                { mood: 'Scared', type: 'bad' }, { mood: 'Worried', type: 'bad' }, { mood: 'Angry', type: 'bad' }, { mood: 'Helpless', type: 'bad' }, { mood: 'Anxious', type: 'bad' }
+            ],
+            R: [
+                { mood: 'Happy', type: 'good' }, { mood: 'Clingy Happy', type: 'good' }, { mood: 'Normal (conversational)', type: 'good' },
+                { mood: 'Sulky', type: 'bad' }, { mood: 'Angry', type: 'bad' }, { mood: 'Sad', type: 'bad' }, { mood: 'Frustrated', type: 'bad' }, { mood: 'Irritated', type: 'bad' }, { mood: 'Anxious', type: 'bad' }
+            ]
+        };
+
+        const savedTitle = localStorage.getItem('resilienceTitle');
+        if(savedTitle) document.getElementById('editable-title').innerText = savedTitle;
+
+        function editTitle() {
+            const current = document.getElementById('editable-title').innerText;
+            const next = prompt("Edit your resilience mantra:", current);
+            if(next) {
+                document.getElementById('editable-title').innerText = next;
+                localStorage.setItem('resilienceTitle', next);
+            }
+        }
+
+        function switchUser(user) {
+            currentUser = user;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(`tab-${user}`).classList.add('active');
+            renderMoodButtons(); selectedTags = [];
+        }
+
+        function renderMoodButtons() {
+            const container = document.getElementById('mood-container');
+            container.innerHTML = '';
+            const sections = ['good', 'mod', 'bad'];
+            sections.forEach(sec => {
+                const filtered = profiles[currentUser].filter(m => m.type === sec);
+                if (filtered.length > 0) {
+                    const label = document.createElement('span'); label.className = 'label'; label.innerText = sec === 'good' ? 'Positive' : sec === 'mod' ? 'Neutral' : 'Challenges';
+                    container.appendChild(label);
+                    const grid = document.createElement('div'); grid.className = 'mood-grid';
+                    filtered.forEach(m => {
+                        const btn = document.createElement('button'); btn.className = 'mood-btn'; btn.innerText = m.mood; btn.onclick = () => toggleMood(m.mood, m.type, btn);
+                        grid.appendChild(btn);
+                    });
+                    container.appendChild(grid);
+                }
+            });
+        }
+
+        function toggleMood(mood, type, btn) {
+            const index = selectedTags.indexOf(mood);
+            if (index > -1) { selectedTags.splice(index, 1); btn.classList.remove('active'); } 
+            else { selectedTags.push(mood); btn.classList.add('active'); dominantType = type; }
+        }
+
+        function saveEntry() {
+            const date = document.getElementById('entry-date').value;
+            if (selectedTags.length === 0) return alert("Select state(s).");
+            const history = JSON.parse(localStorage.getItem('dualMoods') || '{}');
+            if (!history[date]) history[date] = {};
+            history[date][currentUser] = { mood: selectedTags.join(', '), type: dominantType, note: document.getElementById('note').value };
+            localStorage.setItem('dualMoods', JSON.stringify(history));
+            resetVigil();
+        }
+
+        function resetVigil() { selectedTags = []; document.getElementById('note').value = ''; renderMoodButtons(); renderCalendar(); renderLogs(); }
+
+        function renderCalendar() {
+            const history = JSON.parse(localStorage.getItem('dualMoods') || '{}');
+            const grid = document.getElementById('calendar-grid'); grid.innerHTML = '';
+            const start = new Date(); start.setDate(start.getDate() - 29);
+            const startDay = start.getDay(); start.setDate(start.getDate() - startDay);
+            for (let i = 0; i < 35; i++) {
+                const d = new Date(start); d.setDate(d.getDate() + i);
+                const key = d.toISOString().split('T')[0];
+                const dayData = history[key] || {};
+                const dayEl = document.createElement('div'); dayEl.className = 'cal-day'; dayEl.innerText = d.getDate();
+                dayEl.style.opacity = (i < startDay || i > (startDay + 29)) ? '0.2' : '1';
+                if (dayData.Nirmal) { addDot(dayEl, 'n', dayData.Nirmal.type); }
+                if (dayData.R) { addDot(dayEl, 'r', dayData.R.type); }
+                grid.appendChild(dayEl);
+            }
+        }
+        function addDot(el, userClass, type) { const dot = document.createElement('div'); dot.className = `dot dot-${userClass}`; dot.style.background = `var(--${type})`; el.appendChild(dot); }
+
+        function toggleLogs() { const c = document.getElementById('logs-container'); const b = document.querySelector('.logs-toggle'); c.style.display = c.style.display === 'block' ? 'none' : 'block'; b.innerText = c.style.display === 'block' ? 'Close Vigil Logs' : 'Open Vigil Logs'; renderLogs(); }
+
+        function renderLogs() {
+            const history = JSON.parse(localStorage.getItem('dualMoods') || '{}');
+            const container = document.getElementById('logs-container');
+            container.innerHTML = '';
+            const dates = Object.keys(history).sort((a,b) => new Date(b) - new Date(a));
+            dates.forEach(date => {
+                const entry = history[date];
+                const logHtml = `
+                    <div class="log-entry">
+                        <div class="log-date">${formatDisplayDate(date)}</div>
+                        ${entry.Nirmal ? `<div><span class="log-user">Nirmal:</span> <span class="log-tags">${entry.Nirmal.mood}</span></div>${entry.Nirmal.note ? `<div class="log-note">${entry.Nirmal.note}</div>` : ''}` : ''}
+                        ${entry.R ? `<div style="margin-top:8px;"><span class="log-user">R:</span> <span class="log-tags">${entry.R.mood}</span></div>${entry.R.note ? `<div class="log-note">${entry.R.note}</div>` : ''}` : ''}
+                    </div>
+                `;
+                container.innerHTML += logHtml;
+            });
+        }
+
+        renderMoodButtons(); renderCalendar();
+    </script>
+</body>
+</html>
